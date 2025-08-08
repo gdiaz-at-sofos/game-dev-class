@@ -3,6 +3,9 @@ using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
+    private static readonly int IsJumpingId = Animator.StringToHash("isJumping");
+    private static readonly int IsMovingId = Animator.StringToHash("isMoving");
+
     [Header("Parameters")]
     [SerializeField] private float speedForce = 80f;
     [SerializeField] private float maxSpeed = 35f;
@@ -17,6 +20,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private BoxCollider2D feet;
     [SerializeField] private LayerMask groundLayer;
+    [SerializeField] private Animator animator;
 
     private Vector2 moveHorizontal;
     private Vector2 moveVertical;
@@ -67,6 +71,11 @@ public class PlayerController : MonoBehaviour
         {
             jumpTimeCounter = jumpTime;
         }
+
+        // Update animator parameters
+        animator.SetBool(IsMovingId, Mathf.Abs(rb.velocity.x) >= 1f);
+        animator.SetBool(IsJumpingId, !isOnGround || isJumpPressed);
+
     }
 
     void FixedUpdate()
