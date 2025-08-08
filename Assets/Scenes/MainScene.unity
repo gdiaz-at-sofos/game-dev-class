@@ -155,8 +155,10 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   speedForce: 80
-  jumpForce: 450
   maxSpeed: 35
+  jumpForce: 500
+  jumpTime: 0.5
+  jumpRate: 0.2
   dampingFactor: 0.2
   coyoteTime: 0.2
   rb: {fileID: 158060382}

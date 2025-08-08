@@ -5,10 +5,13 @@ public class PlayerController : MonoBehaviour
 {
     [Header("Parameters")]
     [SerializeField] private float speedForce = 80f;
-    [SerializeField] private float jumpForce = 400f;
     [SerializeField] private float maxSpeed = 35f;
+    [SerializeField] private float jumpForce = 500f;
+    [SerializeField] private float jumpTime = 0.5f;
+    [SerializeField] private float jumpRate = 0.2f;
     [SerializeField] private float dampingFactor = 0.2f;
     [SerializeField] private float coyoteTime = 0.2f;
+
 
     [Header("References")]
     [SerializeField] private Rigidbody2D rb;
@@ -19,7 +22,9 @@ public class PlayerController : MonoBehaviour
     private Vector2 moveVertical;
     private bool isOnGround = false;
     private bool isFacingRight = true;
-    private float coyoteTimeCounter;
+    private float coyoteTimeCounter = 0f;
+    private bool isJumpPressed = false;
+    private float jumpTimeCounter = 0f;
 
     void Update()
     {
@@ -52,6 +57,16 @@ public class PlayerController : MonoBehaviour
         {
             Flip();
         }
+
+        // Keep track of button pressed
+        if (isJumpPressed)
+        {
+            jumpTimeCounter -= Time.deltaTime;
+        }
+        else
+        {
+            jumpTimeCounter = jumpTime;
+        }
     }
 
     void FixedUpdate()
@@ -69,10 +84,10 @@ public class PlayerController : MonoBehaviour
         }
 
         // Jump only on y-axis
-        if (moveVertical != Vector2.zero && coyoteTimeCounter > 0f)
+        if (moveVertical.y > 0f && isJumpPressed && jumpTimeCounter > 0f)
         {
-            rb.AddForce(moveVertical, ForceMode2D.Impulse);
-            moveVertical = Vector2.zero;
+            rb.AddForce(moveVertical * jumpRate, ForceMode2D.Impulse);
+            moveVertical -= moveVertical * jumpRate;
             coyoteTimeCounter = 0f;
         }
     }
@@ -99,8 +114,14 @@ public class PlayerController : MonoBehaviour
 
     void OnJump(InputValue value)
     {
-        moveVertical = jumpForce * Time.fixedDeltaTime * new Vector2(0f, 1f);
+        if (value.isPressed && coyoteTimeCounter > 0f)
+        {
+            moveVertical = jumpForce * Time.fixedDeltaTime * new Vector2(0f, 1f);
+            isJumpPressed = true;
+        }
+        else
+        {
+            isJumpPressed = false;
+        }
     }
-
-
 }
