@@ -218,6 +218,7 @@ GameObject:
   - component: {fileID: 158060384}
   - component: {fileID: 158060385}
   - component: {fileID: 158060386}
+  - component: {fileID: 158060387}
   m_Layer: 0
   m_Name: Player
   m_TagString: Player
@@ -405,6 +406,18 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   entityHP: 1
   maxHP: 3
+--- !u!114 &158060387
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 158060378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b165a396ffd4fdf46b95b97990442a2e, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
 --- !u!1 &194660525
 GameObject:
   m_ObjectHideFlags: 0
@@ -524,6 +537,7 @@ GameObject:
   m_Component:
   - component: {fileID: 279161496}
   - component: {fileID: 279161497}
+  - component: {fileID: 279161498}
   m_Layer: 0
   m_Name: World
   m_TagString: Untagged
@@ -564,7 +578,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 58435ffad88b5d243ae117c1b1e65865, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  fishCollected: 0
+--- !u!114 &279161498
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 279161495}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c61136a78b205de4bac5ace2e9295afe, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  goalFishCount: 3
 --- !u!1 &303836647
 GameObject:
   m_ObjectHideFlags: 0
