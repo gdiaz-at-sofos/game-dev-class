@@ -34,6 +34,7 @@ public class LevelManager : MonoBehaviour
         if (fishCount >= goalFishCount)
         {
             OnGoalReached?.Invoke(fishCount);
+            Destroy(PlayerManager.Instance.gameObject);
             Debug.Log("Goal has been reached!");
         }
     }
