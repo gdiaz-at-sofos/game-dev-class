@@ -8,7 +8,7 @@ public class HealthController : MonoBehaviour, IHealable, IDamageable
     public static event System.Action<int> OnHPChanged;
 
     void Start()
-    { 
+    {
         OnHPChanged?.Invoke(entityHP);
     }
 
@@ -22,11 +22,16 @@ public class HealthController : MonoBehaviour, IHealable, IDamageable
     {
         entityHP -= hitPoints;
         OnHPChanged?.Invoke(entityHP);
-        
+
         if (entityHP <= 0)
         {
             Die();
         }
+    }
+
+    public int GetMaxHP()
+    {
+        return maxHP;
     }
 
     private void Die()

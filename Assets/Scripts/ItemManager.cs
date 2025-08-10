@@ -21,18 +21,18 @@ public class ItemManager : MonoBehaviour
 
     private void Start()
     {
-        fishCount = GetComponentsInChildren<Fish>().Length;
+        fishCount = GetComponentsInChildren<GoodFishController>().Length;
         OnFishCountChanged?.Invoke(fishCount);
     }
 
     private void OnEnable()
     {
-        Fish.OnFishCollected += UpdateFishCount;
+        GoodFishController.OnFishCollected += UpdateFishCount;
     }
 
     private void OnDisable()
     {
-        Fish.OnFishCollected -= UpdateFishCount;
+        GoodFishController.OnFishCollected -= UpdateFishCount;
     }
 
     public void UpdateFishCount()
