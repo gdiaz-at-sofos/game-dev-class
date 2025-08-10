@@ -7,7 +7,13 @@ public class UIController : MonoBehaviour
     [SerializeField] private Image[] HPIcons;
     [SerializeField] private Sprite HPFull;
     [SerializeField] private Sprite HPEmpty;
-    [SerializeField] private TextMeshProUGUI fishCountText;
+    [SerializeField] private TextMeshProUGUI fishCollectedText;
+    [SerializeField] private TextMeshProUGUI fishGoalText;
+
+    private void Start()
+    {
+        fishGoalText.text = LevelManager.Instance.GetFishGoal().ToString();
+    }
 
     private void OnEnable()
     {
@@ -38,6 +44,6 @@ public class UIController : MonoBehaviour
 
     private void UpdateFishUI(int numOfFish)
     {
-        fishCountText.text = numOfFish.ToString();
+        fishCollectedText.text = numOfFish.ToString();
     }
 }

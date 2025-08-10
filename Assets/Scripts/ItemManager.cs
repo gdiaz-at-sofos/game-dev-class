@@ -5,7 +5,7 @@ public class ItemManager : MonoBehaviour
     public static ItemManager Instance { get; private set; }
     public static event System.Action<int> OnFishCountChanged;
 
-    private int fishCount;
+    private int fishCollected = 0;
 
     private void Awake()
     {
@@ -21,8 +21,7 @@ public class ItemManager : MonoBehaviour
 
     private void Start()
     {
-        fishCount = GetComponentsInChildren<GoodFishController>().Length;
-        OnFishCountChanged?.Invoke(fishCount);
+        OnFishCountChanged?.Invoke(fishCollected);
     }
 
     private void OnEnable()
@@ -37,7 +36,7 @@ public class ItemManager : MonoBehaviour
 
     public void UpdateFishCount()
     {
-        fishCount = Mathf.Max(0, fishCount - 1);
-        OnFishCountChanged?.Invoke(fishCount);
+        fishCollected++;
+        OnFishCountChanged?.Invoke(fishCollected);
     }
 }

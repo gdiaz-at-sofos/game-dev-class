@@ -37,6 +37,6 @@ public class HealthController : MonoBehaviour, IHealable, IDamageable
     private void Die()
     {
         Destroy(gameObject);
-        Debug.Log($"{gameObject.name} has died.");
+        Debug.Log($"{gameObject.name} has died");
     }
 }
