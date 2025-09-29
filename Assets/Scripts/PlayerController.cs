@@ -3,55 +3,28 @@ using UnityEngine.InputSystem;
 
 public class PlayerController : MonoBehaviour
 {
-    private static readonly int IsJumpingId = Animator.StringToHash("isJumping");
     private static readonly int IsMovingId = Animator.StringToHash("isMoving");
+    private static readonly int IsAimingId = Animator.StringToHash("isAiming");
+    private static readonly int IsShootingId = Animator.StringToHash("isShooting");
 
     [Header("Parameters")]
     [SerializeField] private float speedForce = 80f;
     [SerializeField] private float maxSpeed = 35f;
-    [SerializeField] private float jumpForce = 500f;
-    [SerializeField] private float jumpTime = 0.5f;
-    [SerializeField] private float jumpRate = 0.2f;
     [SerializeField] private float dampingFactor = 0.2f;
-    [SerializeField] private float coyoteTime = 0.2f;
 
 
     [Header("References")]
     [SerializeField] private Rigidbody2D rb;
-    [SerializeField] private BoxCollider2D feet;
-    [SerializeField] private LayerMask groundLayer;
     [SerializeField] private Animator animator;
 
     private Vector2 moveHorizontal;
-    private Vector2 moveVertical;
-    private bool isOnGround = false;
     private bool isFacingRight = true;
-    private float coyoteTimeCounter = 0f;
-    private bool isJumpPressed = false;
-    private float jumpTimeCounter = 0f;
+    private bool isMoving = false;
+    private bool isAiming = false;
+    private bool isShooting = false;
 
     void Update()
     {
-        // Check if the player is on a valid ground platform
-        isOnGround = Physics2D.BoxCast(
-            new Vector2(feet.bounds.center.x, feet.bounds.center.y - feet.bounds.extents.y),
-            feet.size,
-            0f,
-            Vector2.down,
-            0.1f,
-            groundLayer
-        );
-
-        // Handle coyote time
-        if (isOnGround)
-        {
-            coyoteTimeCounter = coyoteTime;
-        }
-        else
-        {
-            coyoteTimeCounter -= Time.deltaTime;
-        }
-
         // Flip the player based on movement direction
         if (moveHorizontal.x > 0f && !isFacingRight)
         {
@@ -62,20 +35,9 @@ public class PlayerController : MonoBehaviour
             Flip();
         }
 
-        // Keep track of button pressed
-        if (isJumpPressed)
-        {
-            jumpTimeCounter -= Time.deltaTime;
-        }
-        else
-        {
-            jumpTimeCounter = jumpTime;
-        }
-
         // Update animator parameters
-        animator.SetBool(IsMovingId, Mathf.Abs(rb.velocity.x) >= 1f);
-        animator.SetBool(IsJumpingId, !isOnGround || isJumpPressed);
-
+        isMoving = Mathf.Abs(rb.velocity.x) >= 1f;
+        animator.SetBool(IsMovingId, isMoving);
     }
 
     void FixedUpdate()
@@ -90,14 +52,6 @@ public class PlayerController : MonoBehaviour
         if (Mathf.Abs(rb.velocity.x) > 0)
         {
             rb.AddForce(new Vector2(-rb.velocity.x * dampingFactor, 0f), ForceMode2D.Impulse);
-        }
-
-        // Jump only on y-axis
-        if (moveVertical.y > 0f && isJumpPressed && jumpTimeCounter > 0f)
-        {
-            rb.AddForce(moveVertical * jumpRate, ForceMode2D.Impulse);
-            moveVertical -= moveVertical * jumpRate;
-            coyoteTimeCounter = 0f;
         }
     }
 
@@ -117,20 +71,32 @@ public class PlayerController : MonoBehaviour
 
     void OnMove(InputValue value)
     {
+        if (isAiming) return;
+
         Vector2 inputVector = value.Get<Vector2>();
         moveHorizontal = speedForce * Time.fixedDeltaTime * new Vector2(inputVector.x, 0f);
     }
 
-    void OnJump(InputValue value)
+    void OnAim(InputValue value)
     {
-        if (value.isPressed && coyoteTimeCounter > 0f)
-        {
-            moveVertical = jumpForce * Time.fixedDeltaTime * new Vector2(0f, 1f);
-            isJumpPressed = true;
-        }
-        else
-        {
-            isJumpPressed = false;
-        }
+        if (isMoving) return;
+
+        isAiming = value.isPressed;
+
+        // Update cursor state
+        CursorManager.Instance.SetCursorToAim(isAiming);
+
+        // Update animator parameters
+        animator.SetBool(IsAimingId, isAiming);
+    }
+
+    void OnShoot(InputValue value)
+    {
+        if (!isAiming) return;
+
+        isShooting = value.isPressed;
+
+        // Update animator parameters
+        animator.SetBool(IsShootingId, isShooting);
     }
 }
