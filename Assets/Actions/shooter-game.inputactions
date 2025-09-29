@@ -148,7 +148,7 @@
                     "name": "",
                     "id": "0e910875-7a9c-4b28-9bb5-75db20a00094",
                     "path": "<Mouse>/leftButton",
-                    "interactions": "",
+                    "interactions": "Press(behavior=2)",
                     "processors": "",
                     "groups": "Keyboard&Mouse",
                     "action": "Shoot",

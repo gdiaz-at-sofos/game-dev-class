@@ -16,6 +16,8 @@ public class PlayerController : MonoBehaviour
     [Header("References")]
     [SerializeField] private Rigidbody2D rb;
     [SerializeField] private Animator animator;
+    [SerializeField] private GunController gun;
+    [SerializeField] private Camera playerCamera;
 
     private Vector2 moveHorizontal;
     private bool isFacingRight = true;
@@ -23,29 +25,59 @@ public class PlayerController : MonoBehaviour
     private bool isAiming = false;
     private bool isShooting = false;
 
+    public bool IsFacingRight => isFacingRight;
+
     void Update()
     {
-        // Flip the player based on movement direction
-        if (moveHorizontal.x > 0f && !isFacingRight)
+        // Flip the player based on movement and aiming direction
+        if (!isAiming)
         {
-            Flip();
+
+            if (moveHorizontal.x > 0f && !isFacingRight)
+            {
+                Flip();
+            }
+            else if (moveHorizontal.x < 0f && isFacingRight)
+            {
+                Flip();
+            }
         }
-        else if (moveHorizontal.x < 0f && isFacingRight)
+        else
         {
-            Flip();
+            Vector3 cursorPosition = playerCamera.ScreenToWorldPoint(Input.mousePosition);
+            if (cursorPosition.x > transform.position.x && !isFacingRight)
+            {
+                Flip();
+                // NOTE: Don't think this is the actual answer
+                OffsetXPos();
+            }
+            else if (cursorPosition.x < transform.position.x && isFacingRight)
+            {
+                Flip();
+                OffsetXPos();
+            }
         }
 
         // Update animator parameters
         isMoving = Mathf.Abs(rb.velocity.x) >= 1f;
         animator.SetBool(IsMovingId, isMoving);
+
+        // Keep shooting while the button is pressed and the player is aiming
+        if (isShooting && isAiming)
+        {
+            gun.Shoot();
+        }
     }
 
     void FixedUpdate()
     {
-        // Movement only on x-axis
-        if (moveHorizontal != Vector2.zero && Mathf.Abs(rb.velocity.x) <= maxSpeed)
+        if (!isAiming)
         {
-            rb.AddForce(moveHorizontal, ForceMode2D.Impulse);
+            // Movement only on x-axis
+            if (moveHorizontal != Vector2.zero && Mathf.Abs(rb.velocity.x) <= maxSpeed)
+            {
+                rb.AddForce(moveHorizontal, ForceMode2D.Impulse);
+            }
         }
 
         // Add opposing force to slow down the player
@@ -65,22 +97,25 @@ public class PlayerController : MonoBehaviour
         transform.localScale = scale;
     }
 
+    void OffsetXPos()
+    {
+        Vector3 position = transform.position;
+        position.x += isFacingRight ? 0.5f : -0.5f;
+        transform.position = position;
+    }
+
     /**
      * Events tied to Update
      */
 
     void OnMove(InputValue value)
     {
-        if (isAiming) return;
-
         Vector2 inputVector = value.Get<Vector2>();
         moveHorizontal = speedForce * Time.fixedDeltaTime * new Vector2(inputVector.x, 0f);
     }
 
     void OnAim(InputValue value)
     {
-        if (isMoving) return;
-
         isAiming = value.isPressed;
 
         // Update cursor state
@@ -88,12 +123,11 @@ public class PlayerController : MonoBehaviour
 
         // Update animator parameters
         animator.SetBool(IsAimingId, isAiming);
+
     }
 
     void OnShoot(InputValue value)
     {
-        if (!isAiming) return;
-
         isShooting = value.isPressed;
 
         // Update animator parameters
