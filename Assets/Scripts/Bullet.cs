@@ -27,6 +27,7 @@ public class Bullet : MonoBehaviour
 
     void OnTriggerEnter2D(Collider2D other)
     {
-        Destroy(gameObject);
+        rb.velocity = Vector2.zero;
+        BulletManager.Instance.Return(this);
     }
 }

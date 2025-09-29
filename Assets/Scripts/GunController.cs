@@ -20,7 +20,6 @@ public class GunController : MonoBehaviour
             return;
         }
 
-
         Vector2 direction = GetComponentInParent<PlayerController>().IsFacingRight ? Vector2.right : Vector2.left;
         Bullet bullet = BulletManager.Instance.Get();
         bullet.Fire(muzzle.position, direction);
