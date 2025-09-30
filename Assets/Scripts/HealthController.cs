@@ -2,26 +2,17 @@ using UnityEngine;
 
 public class HealthController : MonoBehaviour, IHealable, IDamageable
 {
-    [SerializeField] private int entityHP = 100;
-    [SerializeField] private int maxHP = 100;
+    [SerializeField] protected int entityHP = 100;
+    [SerializeField] protected int maxHP = 100;
 
-    public static event System.Action<int> OnHPChanged;
-
-    void Start()
-    {
-        OnHPChanged?.Invoke(entityHP);
-    }
-
-    public void Heal(int hitPoints)
+    public virtual void Heal(int hitPoints)
     {
         entityHP = Mathf.Min(entityHP + hitPoints, maxHP);
-        OnHPChanged?.Invoke(entityHP);
     }
 
-    public void Damage(int hitPoints)
+    public virtual void Damage(int hitPoints)
     {
         entityHP -= hitPoints;
-        OnHPChanged?.Invoke(entityHP);
 
         if (entityHP <= 0)
         {
@@ -29,7 +20,7 @@ public class HealthController : MonoBehaviour, IHealable, IDamageable
         }
     }
 
-    public int GetMaxHP()
+    public virtual int GetMaxHP()
     {
         return maxHP;
     }

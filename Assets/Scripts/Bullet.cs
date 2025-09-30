@@ -5,8 +5,8 @@ public class Bullet : MonoBehaviour
 {
 
     [Header("Parameters")]
-    [SerializeField] private float speedForce = 100f;
-    [SerializeField] private float damage = 1;
+    [SerializeField] private float speedForce = 20f;
+    [SerializeField] private int damageHP = 1;
 
     private Rigidbody2D rb;
 
@@ -25,8 +25,14 @@ public class Bullet : MonoBehaviour
         transform.position = position;
     }
 
-    void OnTriggerEnter2D(Collider2D other)
+    void OnTriggerEnter2D(Collider2D collider)
     {
+        IDamageable damageable = collider.GetComponentInParent<IDamageable>();
+        if (damageable != null)
+        {
+            damageable.Damage(damageHP);
+        }
+
         rb.velocity = Vector2.zero;
         BulletManager.Instance.Return(this);
     }

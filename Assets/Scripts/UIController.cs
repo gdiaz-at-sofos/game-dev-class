@@ -17,13 +17,13 @@ public class UIController : MonoBehaviour
 
     private void OnEnable()
     {
-        HealthController.OnHPChanged += UpdateHPUI;
+        PlayerHPController.OnHPChanged += UpdateHPUI;
         ItemManager.OnFishCountChanged += UpdateFishUI;
     }
 
     private void OnDisable()
     {
-        HealthController.OnHPChanged -= UpdateHPUI;
+        PlayerHPController.OnHPChanged -= UpdateHPUI;
         ItemManager.OnFishCountChanged -= UpdateFishUI;
     }
 

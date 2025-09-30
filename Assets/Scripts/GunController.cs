@@ -14,13 +14,17 @@ public class GunController : MonoBehaviour
 
     public void Shoot()
     {
-        // Don't shoot if the gun is still in cooldown and the aiming animation is still playing
+        // Don't shoot if the gun is still in cooldown (and the aiming animation is still playing <- didn't work)
         if (Time.time - lastShootTime < shootCooldown)
         {
             return;
         }
 
-        Vector2 direction = GetComponentInParent<PlayerController>().IsFacingRight ? Vector2.right : Vector2.left;
+        // FIXME: Change to actual code later
+        var controllerA = GetComponentInParent<PlayerController>();
+        var controllerB = GetComponentInParent<EnemyController>();
+        bool facingRight = controllerA ? controllerA.IsFacingRight : controllerB.IsFacingRight;
+        Vector2 direction = facingRight ? Vector2.right : Vector2.left;
         Bullet bullet = BulletManager.Instance.Get();
         bullet.Fire(muzzle.position, direction);
 
