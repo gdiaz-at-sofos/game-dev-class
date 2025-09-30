@@ -4,9 +4,7 @@ using UnityEngine.UI;
 
 public class UIController : MonoBehaviour
 {
-    [SerializeField] private Image[] HPIcons;
-    [SerializeField] private Sprite HPFull;
-    [SerializeField] private Sprite HPEmpty;
+    [SerializeField] private Image HPBar;
     [SerializeField] private TextMeshProUGUI fishCollectedText;
     [SerializeField] private TextMeshProUGUI fishGoalText;
 
@@ -17,6 +15,7 @@ public class UIController : MonoBehaviour
 
     private void OnEnable()
     {
+        // TODO: Change to PlayerManager
         PlayerHPController.OnHPChanged += UpdateHPUI;
         ItemManager.OnFishCountChanged += UpdateFishUI;
     }
@@ -27,19 +26,9 @@ public class UIController : MonoBehaviour
         ItemManager.OnFishCountChanged -= UpdateFishUI;
     }
 
-    private void UpdateHPUI(int playerHP)
+    private void UpdateHPUI(int playerHP, int maxHP)
     {
-        for (int i = 0; i < HPIcons.Length; i++)
-        {
-            if (i < playerHP)
-            {
-                HPIcons[i].sprite = HPFull;
-            }
-            else
-            {
-                HPIcons[i].sprite = HPEmpty;
-            }
-        }
+        HPBar.fillAmount = (float)playerHP / maxHP;
     }
 
     private void UpdateFishUI(int numOfFish)
