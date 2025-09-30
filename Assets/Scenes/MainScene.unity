@@ -527,7 +527,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c61136a78b205de4bac5ace2e9295afe, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  goalFishCount: 3
+  timeLimit: 10
 --- !u!114 &279161499
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -740,8 +740,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   HPBar: {fileID: 1296062476}
-  fishCollectedText: {fileID: 547015714}
-  fishGoalText: {fileID: 0}
+  timerNumberText: {fileID: 547015714}
 --- !u!1 &468696044
 GameObject:
   m_ObjectHideFlags: 0
@@ -989,7 +988,7 @@ GameObject:
   - component: {fileID: 547015715}
   - component: {fileID: 547015714}
   m_Layer: 5
-  m_Name: TimeNumber
+  m_Name: TimerNumber
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -1822,7 +1821,7 @@ GameObject:
   - component: {fileID: 1817820773}
   - component: {fileID: 1817820772}
   m_Layer: 5
-  m_Name: TimeUnit
+  m_Name: TimerUnit
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0

@@ -3,9 +3,12 @@ using UnityEngine;
 public class LevelManager : MonoBehaviour
 {
     public static LevelManager Instance { get; private set; }
-    public static event System.Action<int> OnGoalReached;
+    public static event System.Action<float> OnTimeChanged;
 
-    [SerializeField] private int goalFishCount = 3;
+    [SerializeField] private int timeLimit = 30;
+
+    private float timeRemaining = 0;
+    private bool timeLimitReached = false;
 
     private void Awake()
     {
@@ -19,28 +22,31 @@ public class LevelManager : MonoBehaviour
         }
     }
 
-    private void OnEnable()
+    void Start()
     {
-        ItemManager.OnFishCountChanged += CheckIfGoalReached;
+        timeRemaining = timeLimit;
     }
 
-    private void OnDisable()
+    void Update()
     {
-        ItemManager.OnFishCountChanged -= CheckIfGoalReached;
-    }
+        if (timeLimitReached) return;
 
-    public void CheckIfGoalReached(int fishCount)
-    {
-        if (fishCount >= goalFishCount)
+        if (timeRemaining > 0)
         {
-            OnGoalReached?.Invoke(fishCount);
-            Destroy(PlayerManager.Instance.gameObject);
-            Debug.Log("Goal has been reached!");
+            timeRemaining -= Time.deltaTime;
+
+            if (timeRemaining <= 0)
+            {
+                timeRemaining = 0;
+                timeLimitReached = true;
+            }
+
+            OnTimeChanged?.Invoke(timeRemaining);
         }
     }
 
-    public int GetFishGoal()
+    public int GetTimeLimit()
     {
-        return goalFishCount;
+        return timeLimit;
     }
 }

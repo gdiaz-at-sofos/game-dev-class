@@ -5,25 +5,24 @@ using UnityEngine.UI;
 public class UIController : MonoBehaviour
 {
     [SerializeField] private Image HPBar;
-    [SerializeField] private TextMeshProUGUI fishCollectedText;
-    [SerializeField] private TextMeshProUGUI fishGoalText;
+    [SerializeField] private TextMeshProUGUI timerNumberText;
 
     private void Start()
     {
-        fishGoalText.text = LevelManager.Instance.GetFishGoal().ToString();
+        timerNumberText.text = LevelManager.Instance.GetTimeLimit().ToString();
     }
 
     private void OnEnable()
     {
         // TODO: Change to PlayerManager
         PlayerHPController.OnHPChanged += UpdateHPUI;
-        ItemManager.OnFishCountChanged += UpdateFishUI;
+        LevelManager.OnTimeChanged += UpdateTimerUI;
     }
 
     private void OnDisable()
     {
         PlayerHPController.OnHPChanged -= UpdateHPUI;
-        ItemManager.OnFishCountChanged -= UpdateFishUI;
+        LevelManager.OnTimeChanged -= UpdateTimerUI;
     }
 
     private void UpdateHPUI(int playerHP, int maxHP)
@@ -31,8 +30,8 @@ public class UIController : MonoBehaviour
         HPBar.fillAmount = (float)playerHP / maxHP;
     }
 
-    private void UpdateFishUI(int numOfFish)
+    private void UpdateTimerUI(float remainingTime)
     {
-        fishCollectedText.text = numOfFish.ToString();
+        timerNumberText.text = Mathf.FloorToInt(remainingTime).ToString();
     }
 }
