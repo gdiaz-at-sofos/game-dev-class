@@ -6,7 +6,7 @@ public class GunController : MonoBehaviour
     [SerializeField] private Transform muzzle;
 
     [Header("Parameters")]
-    // [SerializeField] private float forceMultiplier = 1f;
+    [SerializeField] private int damage = 1;
     [SerializeField] private float shootCooldown = 0.55f;
 
     // NOTE: Thinking about this initial value. Don't want to set it to a constant like infinity
@@ -26,7 +26,7 @@ public class GunController : MonoBehaviour
         bool facingRight = controllerA ? controllerA.IsFacingRight : controllerB.IsFacingRight;
         Vector2 direction = facingRight ? Vector2.right : Vector2.left;
         Bullet bullet = BulletManager.Instance.Get();
-        bullet.Fire(muzzle.position, direction);
+        bullet.Fire(muzzle.position, direction, damage);
 
         lastShootTime = Time.time;
     }

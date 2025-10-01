@@ -15,7 +15,7 @@ public class Bullet : MonoBehaviour
         rb = GetComponent<Rigidbody2D>();
     }
 
-    public void Fire(Vector3 position, Vector2 direction)
+    public void Fire(Vector3 position, Vector2 direction, int gunDamage)
     {
         // Apply force to the bullet in the specified direction
         Vector2 moveForce = speedForce * direction.normalized;
@@ -23,6 +23,9 @@ public class Bullet : MonoBehaviour
 
         // Set the bullet's position
         transform.position = position;
+
+        // Set the damage
+        damageHP = gunDamage;
     }
 
     void OnTriggerEnter2D(Collider2D collider)
