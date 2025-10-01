@@ -12,4 +12,10 @@ public class EnemyHPController : HealthController
     base.Damage(hitPoints);
     OnHPChanged?.Invoke(entityHP, maxHP);
   }
+
+  public override void Die()
+  {
+    EnemyManager.Instance.DecreaseEnemyCount();
+    base.Die();
+  }
 }

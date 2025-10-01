@@ -4,6 +4,7 @@ public class LevelManager : MonoBehaviour
 {
     public static LevelManager Instance { get; private set; }
     public static event System.Action<float> OnTimeChanged;
+    public static event System.Action<int> OnRemainingEnemiesChanged;
 
     [SerializeField] private int timeLimit = 30;
 
@@ -22,9 +23,20 @@ public class LevelManager : MonoBehaviour
         }
     }
 
+    void OnEnable()
+    {
+        EnemyManager.OnEnemyCountChanged += CheckKillGoal;
+    }
+
+    void OnDisable()
+    {
+        EnemyManager.OnEnemyCountChanged -= CheckKillGoal;
+    }
+
     void Start()
     {
         timeRemaining = timeLimit;
+        OnTimeChanged?.Invoke(timeRemaining);
     }
 
     void Update()
@@ -39,6 +51,7 @@ public class LevelManager : MonoBehaviour
             {
                 timeRemaining = 0;
                 timeLimitReached = true;
+                GameManager.Instance.LoseLevel();
             }
 
             OnTimeChanged?.Invoke(timeRemaining);
@@ -48,5 +61,14 @@ public class LevelManager : MonoBehaviour
     public int GetTimeLimit()
     {
         return timeLimit;
+    }
+
+    private void CheckKillGoal(int currentEnemyCount)
+    {
+        if (currentEnemyCount <= 0)
+        {
+            GameManager.Instance.WinLevel();
+        }
+        OnRemainingEnemiesChanged?.Invoke(currentEnemyCount);
     }
 }

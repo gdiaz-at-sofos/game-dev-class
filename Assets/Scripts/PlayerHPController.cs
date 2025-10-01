@@ -20,4 +20,9 @@ public class PlayerHPController : HealthController
         base.Damage(hitPoints);
         OnHPChanged?.Invoke(entityHP, maxHP);
     }
+
+    public override void Die()
+    {
+        GameManager.Instance.LoseLevel();
+    }
 }

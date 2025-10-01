@@ -25,9 +25,9 @@ public class HealthController : MonoBehaviour, IHealable, IDamageable
         return maxHP;
     }
 
-    private void Die()
+    public virtual void Die()
     {
-        Destroy(gameObject);
         Debug.Log($"{gameObject.name} has died");
+        Destroy(gameObject);
     }
 }
