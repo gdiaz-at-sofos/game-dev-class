@@ -20,25 +20,75 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private DetectorController detector;
 
     private Vector2 moveHorizontal;
+
     private bool isFacingRight = true;
     private bool isMoving = false;
     private bool isAiming = false;
     private bool isShooting = false;
 
+    private enum State { Patrolling, Chasing, Attacking };
+    private State currentState = State.Patrolling;
+    private Vector3 targetPosition;
+
     public bool IsFacingRight => isFacingRight;
 
     private void OnEnable()
     {
-        detector.OnPlayerDetected += AttackTarget;
+        detector.OnPlayerDetected += TargetPositionRecieved;
     }
 
     private void OnDisable()
     {
-        detector.OnPlayerDetected -= AttackTarget;
+        detector.OnPlayerDetected -= TargetPositionRecieved;
     }
 
     void Update()
     {
+        // State machine
+        if (currentState == State.Patrolling)
+        {
+            isMoving = true;
+            isAiming = false;
+            isShooting = false;
+            Patrol();
+        }
+        else if (currentState == State.Chasing)
+        {
+            if (IsTargetInRange(targetPosition))
+            {
+                currentState = State.Attacking;
+            }
+            else
+            {
+                isMoving = true;
+                isAiming = false;
+                isShooting = false;
+                MoveToTarget(targetPosition);
+            }
+        }
+        else if (currentState == State.Attacking)
+        {
+            if (!IsTargetInRange(targetPosition))
+            {
+                currentState = State.Chasing;
+            }
+            else
+            {
+                moveHorizontal = Vector2.zero;
+                isMoving = false;
+                isAiming = true;
+                isShooting = true;
+                AttackTarget(targetPosition);
+            }
+        }
+
+        // Update animator parameters
+        animator.SetBool(IsMovingId, isMoving);
+
+        animator.SetBool(IsAimingId, isAiming);
+
+        animator.SetBool(IsShootingId, isShooting);
+
         // Flip the sprite based on movement and aiming direction
         if (moveHorizontal.x > 0f && !isFacingRight)
         {
@@ -49,27 +99,14 @@ public class EnemyController : MonoBehaviour
             Flip();
         }
 
-
-        // Update animator parameters
-        isMoving = Mathf.Abs(rb.velocity.x) >= 1f;
-        animator.SetBool(IsMovingId, isMoving);
-
-        // Keep shooting while the button is pressed and the entity is aiming
-        if (isShooting && isAiming)
-        {
-            gun.Shoot();
-        }
     }
 
     void FixedUpdate()
     {
-        if (!isAiming)
+        // Movement only on x-axis
+        if (moveHorizontal != Vector2.zero && Mathf.Abs(rb.velocity.x) <= maxSpeed)
         {
-            // Movement only on x-axis
-            if (moveHorizontal != Vector2.zero && Mathf.Abs(rb.velocity.x) <= maxSpeed)
-            {
-                rb.AddForce(moveHorizontal, ForceMode2D.Impulse);
-            }
+            rb.AddForce(moveHorizontal, ForceMode2D.Impulse);
         }
 
         // Add opposing force to slow down the entity
@@ -89,6 +126,25 @@ public class EnemyController : MonoBehaviour
         transform.localScale = scale;
     }
 
+    public void CollisionDetected()
+    {
+        Flip();
+    }
+
+    void Patrol()
+    {
+        moveHorizontal = speedForce * Time.fixedDeltaTime * (isFacingRight ? Vector2.right : Vector2.left);
+    }
+
+    void TargetPositionRecieved(GameObject target)
+    {
+        targetPosition = target.transform.position;
+        if (currentState != State.Attacking)
+        {
+            currentState = State.Chasing;
+        }
+    }
+
     bool IsTargetInRange(Vector3 targetPosition)
     {
         return Vector3.Distance(transform.position, targetPosition) <= attackRange;
@@ -100,26 +156,8 @@ public class EnemyController : MonoBehaviour
         moveHorizontal = speedForce * Time.fixedDeltaTime * new Vector2(direction.x, 0f);
     }
 
-    void AttackTarget(GameObject target)
+    void AttackTarget(Vector3 targetPosition)
     {
-        Vector3 targetPosition = target.transform.position;
-        bool isTargetInRange = IsTargetInRange(targetPosition);
-
-        // If the target is out of range
-        if (!isTargetInRange)
-        {
-            // Move towards the target
-            MoveToTarget(targetPosition);
-        }
-
-        // Aim at the target
-        isAiming = isTargetInRange;
-        animator.SetBool(IsAimingId, isAiming);
-
-        // Shoot at the target
-        isShooting = isTargetInRange;
-        animator.SetBool(IsShootingId, isShooting);
-
-
+        gun.Shoot();
     }
 }
